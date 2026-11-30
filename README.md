@@ -36,6 +36,31 @@ python3 airmon.py
 
 ---
 
+## First-Time Connection
+
+On a standard Linux desktop, **no manual Bluetooth pairing is required**—just run `uv run airmon.py` (or start `uv run web.py` and click **Measure Now**):
+
+1. Ensure Bluetooth is powered on (`bluetoothctl power on`), the AirMon sensor is awake/advertising, and it is not connected to another device (such as a phone).
+2. On the first run, the script automatically discovers the sensor, pairs and bonds with it through BlueZ, disconnects briefly, and connects over an encrypted L2CAP ATT channel to take the measurement.
+3. Subsequent runs reuse the saved BlueZ bond and skip pairing automatically.
+
+**Notes for initial pairing:**
+- **Keep the sensor advertising**: Auto-pairing only runs when the sensor is seen during discovery. If you pass a MAC address directly while the sensor is not advertising, pairing is skipped and the connection only succeeds if the sensor is already bonded.
+- **Headless Linux (e.g., Raspberry Pi / server)**: Automatic pairing relies on an active BlueZ pairing agent (desktop environments normally provide one). On a headless host, pair once manually before running the script:
+  ```bash
+  bluetoothctl
+  # Inside bluetoothctl:
+  power on
+  agent NoInputNoOutput
+  default-agent
+  scan on        # wait for your airmon MAC address to appear
+  pair AA:BB:CC:DD:EE:FF
+  disconnect AA:BB:CC:DD:EE:FF
+  quit
+  ```
+
+---
+
 ## Running the Web Dashboard (`web.py`)
 
 ```bash
