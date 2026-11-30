@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirMon — Indoor Air Quality Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12c2.5-3 5.5-3 8 0s5.5 3 8 0" stroke-linecap="round"/>
+            <path d="M5 7.5c2-2 4.5-2 6.5 0s4.5 2 6.5 0" stroke-linecap="round" opacity="0.6"/>
+            <path d="M5 16.5c2-2 4.5-2 6.5 0s4.5 2 6.5 0" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AirMon</h1>
+          <p class="subtitle" id="device-meta">Waiting for first reading…</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" id="unit-f" class="unit-btn" data-unit="F">°F</button>
+          <button type="button" id="unit-c" class="unit-btn" data-unit="C">°C</button>
+        </div>
+
+        <button type="button" id="measure-btn" class="primary-btn">
+          <span class="btn-dot" id="measure-dot"></span>
+          <span id="measure-label">Measure Now</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="hero-grid" aria-label="Latest reading">
+      <article class="metric-card metric-aqi" id="card-aqi">
+        <div class="card-head">
+          <span class="label">Air Quality</span>
+          <span class="pill" id="aqi-badge">—</span>
+        </div>
+        <div class="aqi-headline" id="aqi-label">No Data</div>
+        <p class="aqi-detail" id="aqi-detail">Click "Measure Now" or run airmon.py to capture a reading.</p>
+        <div class="aqi-meta">
+          <span id="last-updated">—</span>
+        </div>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-head">
+          <span class="label">Temperature</span>
+          <span class="unit-tag" id="temp-unit-tag">°F</span>
+        </div>
+        <div class="metric-value" id="val-temp">—</div>
+        <div class="metric-sub" id="sub-temp">Min — · Avg — · Max —</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-head">
+          <span class="label">Humidity</span>
+          <span class="unit-tag">% RH</span>
+        </div>
+        <div class="metric-value" id="val-humidity">—</div>
+        <div class="metric-sub" id="sub-humidity">Min — · Avg — · Max —</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-head">
+          <span class="label">PM2.5</span>
+          <span class="unit-tag">µg/m³</span>
+        </div>
+        <div class="metric-value" id="val-pm25">—</div>
+        <div class="metric-sub" id="sub-pm25">Min — · Avg — · Max —</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-head">
+          <span class="label">PM10</span>
+          <span class="unit-tag">µg/m³</span>
+        </div>
+        <div class="metric-value" id="val-pm10">—</div>
+        <div class="metric-sub" id="sub-pm10">Min — · Avg — · Max —</div>
+      </article>
+
+      <article class="metric-card metric-battery" id="card-battery">
+        <div class="card-head">
+          <span class="label">Battery</span>
+          <span class="pill" id="battery-badge">—</span>
+        </div>
+        <div class="battery-row">
+          <div class="metric-value" id="val-battery">—</div>
+          <div class="battery-meter" role="progressbar" aria-label="Battery charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="battery-meter">
+            <div class="battery-fill" id="battery-fill"></div>
+          </div>
+        </div>
+        <div class="metric-sub" id="sub-battery">Min — · Avg — · Max —</div>
+      </article>
+    </section>
+
+    <section class="toolbar">
+      <div class="range-tabs" role="tablist" aria-label="Time range">
+        <button type="button" class="range-btn" data-range="24h">24H</button>
+        <button type="button" class="range-btn" data-range="7d">7D</button>
+        <button type="button" class="range-btn" data-range="30d">30D</button>
+        <button type="button" class="range-btn active" data-range="all">All</button>
+      </div>
+      <div class="toolbar-right">
+        <span class="reading-count" id="reading-count">0 readings</span>
+        <a class="ghost-btn" id="export-link" href="/api/export.csv?range=all">Export CSV</a>
+      </div>
+    </section>
+
+    <section class="charts-grid" aria-label="Sensor trends">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Temperature &amp; Humidity</h2>
+          <div class="legend">
+            <span class="legend-item"><i class="swatch swatch-temp"></i><span id="legend-temp">Temp (°F)</span></span>
+            <span class="legend-item"><i class="swatch swatch-hum"></i>Humidity (%)</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-climate"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Particulate Matter</h2>
+          <div class="legend">
+            <span class="legend-item"><i class="swatch swatch-pm25"></i>PM2.5 (µg/m³)</span>
+            <span class="legend-item"><i class="swatch swatch-pm10"></i>PM10 (µg/m³)</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-pm"></div>
+      </article>
+    </section>
+
+    <section class="panel table-panel" aria-label="Reading history">
+      <div class="panel-head">
+        <h2>Recorded Readings</h2>
+        <span class="panel-hint">Stored in SQLite</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th id="th-temp">Temp (°F)</th>
+              <th>Humidity</th>
+              <th>PM2.5</th>
+              <th>PM10</th>
+              <th>Battery</th>
+              <th>Device</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="readings-body">
+            <tr>
+              <td colspan="8" class="empty-cell">No readings recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
