@@ -1,6 +1,10 @@
 # AirMon — Linux BLE Client & Web Dashboard
 
-Local Linux CLI, SQLite logger, and zero-framework web dashboard for the **AirMon** Bluetooth Low Energy (BLE) indoor air quality monitor (Temperature, Relative Humidity, PM2.5, PM10, and battery level).
+Local Linux CLI, SQLite logger, and zero-framework web dashboard for the **E3 Enterprise AirMon** palm-size Bluetooth Low Energy (BLE) indoor air quality monitor (Temperature, Relative Humidity, PM2.5, PM10, and battery level) — bringing the discontinued sensor back to life without its original mobile app.
+
+<p align="center">
+  <img src="docs/airmon-device.jpg" alt="E3 Enterprise AirMon palm-size air quality monitor" width="240" />
+</p>
 
 ![AirMon Web Dashboard](docs/dashboard-desktop.png)
 
