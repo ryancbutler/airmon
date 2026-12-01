@@ -2,6 +2,8 @@
 
 Local Linux CLI, SQLite logger, and zero-framework web dashboard for the **AirMon** Bluetooth Low Energy (BLE) indoor air quality monitor (Temperature, Relative Humidity, PM2.5, PM10, and battery level).
 
+![AirMon Web Dashboard](docs/dashboard-desktop.png)
+
 ---
 
 ## Quick Start
@@ -100,6 +102,12 @@ uv run web.py --host 0.0.0.0 --port 8765 --device AA:BB:CC:DD:EE:FF --verbose
 - **Unit Toggle**: Switch between `°F` and `°C` (persisted in SQLite).
 - **Data Management**: Export filtered readings to CSV (`/api/export.csv`) or delete individual entries.
 - **Live Sync**: Automatically refreshes every 15 seconds so readings logged via `airmon.py` appear without reloading.
+
+### Mobile View
+
+<p>
+  <img src="docs/dashboard-mobile.png" alt="AirMon Mobile Dashboard" width="320" />
+</p>
 
 ---
 
